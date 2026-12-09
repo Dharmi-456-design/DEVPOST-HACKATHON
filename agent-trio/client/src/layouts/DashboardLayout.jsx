@@ -10,6 +10,10 @@ import {
   Sparkles,
   Menu,
   X,
+  Calendar,
+  Wallet,
+  CheckSquare,
+  Activity,
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
@@ -23,8 +27,12 @@ export default function DashboardLayout({ children }) {
 
   const navItems = [
     { to: '/dashboard', label: 'Overview', icon: LayoutDashboard },
+    { to: '/dashboard#events', label: 'My Events', icon: Calendar },
     { to: '/create', label: 'Create Event', icon: PlusCircle },
     { to: '/create?demo=true', label: 'Interactive Demo', icon: Sparkles },
+    { to: '/dashboard#pipeline', label: 'AI Control Room', icon: Activity },
+    { to: '/dashboard#budget', label: 'Budget Analytics', icon: Wallet },
+    { to: '/dashboard#timeline', label: 'Event Timeline', icon: CheckSquare },
   ];
 
   const pageTitle = location.pathname.includes('create')
@@ -60,7 +68,15 @@ export default function DashboardLayout({ children }) {
               <Link
                 key={to}
                 to={to}
-                onClick={() => setMobileOpen(false)}
+                onClick={() => {
+                  setMobileOpen(false);
+                  if (to.includes('#') && location.pathname === '/dashboard') {
+                    const id = to.split('#')[1];
+                    setTimeout(() => {
+                      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 50);
+                  }
+                }}
                 className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
                   active
                     ? 'bg-[#6366F1] text-white shadow-lg shadow-indigo-500/25'

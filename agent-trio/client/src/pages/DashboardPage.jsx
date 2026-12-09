@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   AreaChart,
@@ -35,6 +35,7 @@ import { formatINR } from '../utils/formatters';
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const location = useLocation();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [storageMode, setStorageMode] = useState('');
@@ -58,6 +59,15 @@ export default function DashboardPage() {
   useEffect(() => {
     fetchEvents();
   }, []);
+
+  useEffect(() => {
+    if (location.hash) {
+      const el = document.getElementById(location.hash.slice(1));
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  }, [location.hash]);
 
   const handleDelete = async (id) => {
     try {
@@ -177,7 +187,7 @@ export default function DashboardPage() {
 
       {/* Analytics + Agent Trio Overview Row */}
       <div className="grid lg:grid-cols-3 gap-6 mb-8">
-        <div className="lg:col-span-2 rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800">
+        <div id="budget" className="lg:col-span-2 rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 scroll-mt-20">
           <h2 className="font-display font-bold text-lg mb-4">Budget Allocation by Event Type</h2>
           {budgetChartData.length === 0 ? (
             <div className="h-56 flex items-center justify-center text-sm text-slate-500 dark:text-[#A8B1C2]">
@@ -204,7 +214,7 @@ export default function DashboardPage() {
           )}
         </div>
 
-        <div className="rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+        <div id="pipeline" className="rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 flex flex-col justify-between scroll-mt-20">
           <div>
             <h2 className="font-display font-bold text-lg mb-4">Agent Trio Pipeline</h2>
             <div className="space-y-3">
@@ -240,7 +250,7 @@ export default function DashboardPage() {
 
       {/* Upcoming Timeline + Quick AI Actions */}
       <div className="grid md:grid-cols-2 gap-6 mb-8">
-        <div className="rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800">
+        <div id="timeline" className="rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 scroll-mt-20">
           <h2 className="font-display font-bold text-lg mb-4 flex items-center gap-2">
             <Clock className="w-5 h-5 text-[#22D3EE]" /> Upcoming Event Timeline
           </h2>
@@ -270,7 +280,7 @@ export default function DashboardPage() {
           )}
         </div>
 
-        <div className="rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800">
+        <div id="timeline" className="rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 scroll-mt-20">
           <h2 className="font-display font-bold text-lg mb-4 flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-[#6366F1]" /> Quick AI Actions
           </h2>
@@ -308,7 +318,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Events List with Search & Filter */}
-      <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div id="events" className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 overflow-hidden scroll-mt-20">
         <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h2 className="font-display font-bold text-lg">Your Events ({filteredEvents.length})</h2>
           <div className="flex flex-wrap items-center gap-2.5">

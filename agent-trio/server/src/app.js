@@ -10,10 +10,22 @@ import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
 
+const allowedOrigins = env.clientUrl.split(',').map((u) => u.trim()).filter(Boolean);
+
 app.use(helmet());
 app.use(
   cors({
-    origin: env.clientUrl.split(',').map((u) => u.trim()),
+    origin(origin, callback) {
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        origin.endsWith('.vercel.app') ||
+        origin.startsWith('http://localhost:')
+      ) {
+        return callback(null, true);
+      }
+      return callback(new Error('Not allowed by CORS'));
+    },
     credentials: true,
   })
 );

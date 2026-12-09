@@ -37,6 +37,52 @@ export default function EventReportPage() {
   const [catFilter, setCatFilter] = useState('All');
   const [prioFilter, setPrioFilter] = useState('All');
   const [copied, setCopied] = useState(false);
+  const [newTaskText, setNewTaskText] = useState('');
+  const [editingBudget, setEditingBudget] = useState(false);
+  const [draftCategories, setDraftCategories] = useState([]);
+  const [savingPlan, setSavingPlan] = useState(false);
+
+  const handleAddChecklistTask = async (e) => {
+    e.preventDefault();
+    if (!newTaskText.trim()) return;
+    const nextChecklist = [
+      ...(plan.checklist || []),
+      {
+        id: `custom_${Date.now()}`,
+        task: newTaskText.trim(),
+        category: 'Logistics',
+        priority: 'medium',
+        completed: false,
+      },
+    ];
+    try {
+      const res = await eventApi.updatePlan(id, { checklist: nextChecklist });
+      setPlan(res.data);
+      setNewTaskText('');
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to add task');
+    }
+  };
+
+  const handleSaveBudget = async () => {
+    try {
+      setSavingPlan(true);
+      const totalAllocated = draftCategories.reduce((s, c) => s + Number(c.allocated || 0), 0);
+      const nextBudget = {
+        ...plan.budget_breakdown,
+        totalAllocated,
+        remaining: Number(event.budget) - totalAllocated,
+        categories: draftCategories,
+      };
+      const res = await eventApi.updatePlan(id, { budget_breakdown: nextBudget });
+      setPlan(res.data);
+      setEditingBudget(false);
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to update budget');
+    } finally {
+      setSavingPlan(false);
+    }
+  };
 
   const handleShare = async () => {
     if (!event || !plan) return;
@@ -237,6 +283,26 @@ export default function EventReportPage() {
             </div>
           </div>
 
+          {/* Single AI vs Agent Trio Comparison */}
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="rounded-2xl p-5 bg-rose-500/5 border border-rose-500/20">
+              <p className="text-xs font-bold uppercase tracking-wider text-rose-400 mb-1">
+                Single AI Draft (Without Audit)
+              </p>
+              <p className="text-sm text-slate-600 dark:text-[#A8B1C2]">
+                Drafts quickly but often misses budget overruns, overlapping time slots, or missing safety tasks.
+              </p>
+            </div>
+            <div className="rounded-2xl p-5 bg-emerald-500/5 border border-emerald-500/20">
+              <p className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1">
+                Agent Trio Verified Plan
+              </p>
+              <p className="text-sm text-slate-600 dark:text-[#A8B1C2]">
+                Mastermind plans, Workhorse executes, and Devil&apos;s Advocate + deterministic backend checks verify every rupee &amp; minute.
+              </p>
+            </div>
+          </div>
+
           <div className="grid md:grid-cols-2 gap-6">
             <div className="rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800">
               <h3 className="font-display font-bold text-lg mb-4 flex items-center gap-2">
@@ -351,10 +417,42 @@ export default function EventReportPage() {
             </div>
 
             <div className="space-y-3">
-              {categories.map((cat, idx) => (
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Category Allocations
+                </span>
+                {!editingBudget ? (
+                  <button
+                    onClick={() => {
+                      setDraftCategories(categories.map((c) => ({ ...c })));
+                      setEditingBudget(true);
+                    }}
+                    className="text-xs font-semibold text-indigo-400 hover:underline"
+                  >
+                    Edit Budget
+                  </button>
+                ) : (
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => setEditingBudget(false)}
+                      className="text-xs text-slate-400 hover:underline"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={handleSaveBudget}
+                      disabled={savingPlan}
+                      className="text-xs font-semibold text-emerald-400 hover:underline"
+                    >
+                      {savingPlan ? 'Saving...' : 'Save & Re-validate'}
+                    </button>
+                  </div>
+                )}
+              </div>
+              {(editingBudget ? draftCategories : categories).map((cat, idx) => (
                 <div
                   key={cat.name}
-                  className="p-4 rounded-xl bg-white dark:bg-[#171E30] border border-slate-200 dark:border-slate-800 flex items-center justify-between"
+                  className="p-4 rounded-xl bg-white dark:bg-[#171E30] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3"
                 >
                   <div>
                     <div className="flex items-center gap-2">
@@ -366,7 +464,22 @@ export default function EventReportPage() {
                     </div>
                     <p className="text-xs text-slate-500 dark:text-[#A8B1C2] mt-0.5">{cat.reason}</p>
                   </div>
-                  <span className="font-display font-bold text-sm">{formatINR(cat.allocated)}</span>
+                  {editingBudget ? (
+                    <input
+                      type="number"
+                      min="0"
+                      value={cat.allocated}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        setDraftCategories((prev) =>
+                          prev.map((c, i) => (i === idx ? { ...c, allocated: val } : c))
+                        );
+                      }}
+                      className="w-28 px-2.5 py-1 rounded-lg bg-[#080B14] border border-slate-700 text-sm text-right"
+                    />
+                  ) : (
+                    <span className="font-display font-bold text-sm">{formatINR(cat.allocated)}</span>
+                  )}
                 </div>
               ))}
             </div>
@@ -463,6 +576,22 @@ export default function EventReportPage() {
               style={{ width: `${checklistPct}%` }}
             />
           </div>
+
+          <form onSubmit={handleAddChecklistTask} className="flex gap-2">
+            <input
+              type="text"
+              value={newTaskText}
+              onChange={(e) => setNewTaskText(e.target.value)}
+              placeholder="Add custom checklist task..."
+              className="flex-1 px-3.5 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#171E30] border border-slate-200 dark:border-slate-700 outline-none focus:border-[#6366F1]"
+            />
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-xl bg-[#6366F1] hover:bg-indigo-500 text-white text-xs font-semibold transition"
+            >
+              Add Task
+            </button>
+          </form>
 
           <div className="space-y-2.5">
             {filteredChecklist.map((item) => (
