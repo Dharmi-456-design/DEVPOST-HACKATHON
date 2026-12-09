@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useAuth } from '../context/AuthContext';
 import {
   Brain,
   Hammer,
@@ -124,12 +125,13 @@ const features = [
 ];
 
 export default function LandingPage() {
+  const { isAuthenticated } = useAuth();
   return (
     <div className="min-h-screen bg-[#080B14] text-[#F8FAFC] overflow-x-hidden">
       {/* Navbar */}
-      <header className="border-b border-slate-800/80 bg-[#080B14]/85 backdrop-blur-md sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2.5">
+      <header className="border-b border-slate-800/60 bg-[#080B14]/85 backdrop-blur-md sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          <Link to="/" className="flex items-center gap-2.5 shrink-0">
             <motion.div
               whileHover={{ rotate: 180 }}
               transition={{ duration: 0.4 }}
@@ -137,21 +139,66 @@ export default function LandingPage() {
             >
               <Cpu className="w-5 h-5 text-white" />
             </motion.div>
-            <span className="font-display font-bold text-lg tracking-tight">AGENT TRIO</span>
+            <div className="leading-tight">
+              <span className="font-display font-bold text-base tracking-tight block">AGENT TRIO</span>
+              <span className="text-[10px] tracking-widest uppercase text-[#22D3EE] block">
+                AI Event Platform
+              </span>
+            </div>
           </Link>
-          <div className="flex items-center gap-3">
-            <Link
-              to="/dashboard"
-              className="text-sm font-medium text-[#A8B1C2] hover:text-white transition px-3 py-2"
-            >
-              Dashboard
-            </Link>
-            <Link
-              to="/create"
-              className="text-sm font-semibold bg-[#6366F1] hover:bg-indigo-500 text-white px-4 py-2 rounded-lg transition shadow-lg shadow-indigo-500/25"
-            >
-              Start Planning
-            </Link>
+
+          {/* Centered Pill Navigation */}
+          <nav className="hidden md:flex items-center gap-1 px-2 py-1.5 rounded-full bg-[#111827]/90 border border-slate-800/90 shadow-inner">
+            {[
+              { label: 'Agents', href: '#agents' },
+              { label: 'The Loop', href: '#how-it-works' },
+              { label: 'Features', href: '#features' },
+              { label: 'Dashboard', to: '/dashboard' },
+            ].map((item) =>
+              item.to ? (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  className="px-4 py-1.5 rounded-full text-xs font-medium text-[#A8B1C2] hover:text-white hover:bg-[#171E30] transition"
+                >
+                  {item.label}
+                </Link>
+              ) : (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  className="px-4 py-1.5 rounded-full text-xs font-medium text-[#A8B1C2] hover:text-white hover:bg-[#171E30] transition"
+                >
+                  {item.label}
+                </a>
+              )
+            )}
+          </nav>
+
+          <div className="flex items-center gap-3 shrink-0">
+            {isAuthenticated ? (
+              <Link
+                to="/create"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold bg-[#6366F1] hover:bg-indigo-500 text-white px-4 py-2 rounded-full transition shadow-lg shadow-indigo-500/25"
+              >
+                Begin <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            ) : (
+              <>
+                <Link
+                  to="/auth"
+                  className="text-xs sm:text-sm font-medium text-[#A8B1C2] hover:text-white transition px-3 py-2"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/auth?mode=register"
+                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold bg-[#6366F1] hover:bg-indigo-500 text-white px-4 py-2 rounded-full transition shadow-lg shadow-indigo-500/25"
+                >
+                  Sign up <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -226,7 +273,7 @@ export default function LandingPage() {
           </motion.div>
 
           {/* Animated Three-Agent Collaboration Cards */}
-          <div className="grid md:grid-cols-3 gap-6 mt-20 text-left">
+          <div id="agents" className="grid md:grid-cols-3 gap-6 mt-20 text-left">
             {agents.map((agent, idx) => {
               const Icon = agent.icon;
               return (
@@ -269,7 +316,7 @@ export default function LandingPage() {
       </section>
 
       {/* How It Works Section */}
-      <section className="py-24 border-t border-slate-800/80 bg-[#111827]/35 px-4">
+      <section id="how-it-works" className="py-24 border-t border-slate-800/80 bg-[#111827]/35 px-4">
         <div className="max-w-6xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -318,7 +365,7 @@ export default function LandingPage() {
       </section>
 
       {/* Feature Grid */}
-      <section className="py-24 px-4">
+      <section id="features" className="py-24 px-4">
         <div className="max-w-6xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}

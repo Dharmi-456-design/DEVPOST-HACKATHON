@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  BarChart,
-  Bar,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   Tooltip,
@@ -186,13 +186,19 @@ export default function DashboardPage() {
           ) : (
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={budgetChartData}>
+                <AreaChart data={budgetChartData}>
+                  <defs>
+                    <linearGradient id="budgetGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#6366F1" stopOpacity={0.55} />
+                      <stop offset="95%" stopColor="#22D3EE" stopOpacity={0.05} />
+                    </linearGradient>
+                  </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
                   <XAxis dataKey="name" stroke="#94a3b8" fontSize={12} />
                   <YAxis stroke="#94a3b8" fontSize={12} />
                   <Tooltip formatter={(val) => formatINR(val)} />
-                  <Bar dataKey="budget" fill="#6366F1" radius={[6, 6, 0, 0]} />
-                </BarChart>
+                  <Area type="monotone" dataKey="budget" stroke="#6366F1" strokeWidth={2.5} fill="url(#budgetGrad)" />
+                </AreaChart>
               </ResponsiveContainer>
             </div>
           )}
@@ -229,6 +235,75 @@ export default function DashboardPage() {
           >
             Launch New Orchestration →
           </Link>
+        </div>
+      </div>
+
+      {/* Upcoming Timeline + Quick AI Actions */}
+      <div className="grid md:grid-cols-2 gap-6 mb-8">
+        <div className="rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800">
+          <h2 className="font-display font-bold text-lg mb-4 flex items-center gap-2">
+            <Clock className="w-5 h-5 text-[#22D3EE]" /> Upcoming Event Timeline
+          </h2>
+          {events.filter((e) => new Date(e.event_date) >= new Date()).length === 0 ? (
+            <p className="text-sm text-slate-500 dark:text-[#A8B1C2]">No upcoming events scheduled.</p>
+          ) : (
+            <div className="space-y-3">
+              {events
+                .filter((e) => new Date(e.event_date) >= new Date())
+                .slice(0, 3)
+                .map((ev) => (
+                  <Link
+                    key={ev.id}
+                    to={`/events/${ev.id}/control-room`}
+                    className="p-3 rounded-xl bg-slate-50 dark:bg-[#171E30] border border-slate-200 dark:border-slate-800 hover:border-indigo-500/40 flex items-center justify-between transition"
+                  >
+                    <div>
+                      <p className="text-sm font-semibold">{ev.event_name}</p>
+                      <p className="text-xs text-slate-500 dark:text-[#A8B1C2]">
+                        {ev.event_date} • {ev.start_time}–{ev.end_time}
+                      </p>
+                    </div>
+                    <span className="text-xs font-semibold text-indigo-400">{formatINR(ev.budget)}</span>
+                  </Link>
+                ))}
+            </div>
+          )}
+        </div>
+
+        <div className="rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800">
+          <h2 className="font-display font-bold text-lg mb-4 flex items-center gap-2">
+            <Sparkles className="w-5 h-5 text-[#6366F1]" /> Quick AI Actions
+          </h2>
+          <div className="grid grid-cols-2 gap-3">
+            <Link
+              to="/create?demo=true"
+              className="p-3.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 text-xs font-semibold text-indigo-300 transition"
+            >
+              ⚡ Run Interactive Demo
+            </Link>
+            <Link
+              to="/create"
+              className="p-3.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/20 text-xs font-semibold text-cyan-300 transition"
+            >
+              ➕ Plan Custom Event
+            </Link>
+            {events[0] && (
+              <Link
+                to={`/events/${events[0].id}/control-room`}
+                className="p-3.5 rounded-xl bg-slate-100 dark:bg-[#171E30] hover:border-indigo-500/40 border border-slate-200 dark:border-slate-800 text-xs font-semibold transition"
+              >
+                🎛️ Latest Control Room
+              </Link>
+            )}
+            {events.find((e) => e.status === 'approved') && (
+              <Link
+                to={`/events/${events.find((e) => e.status === 'approved').id}/report`}
+                className="p-3.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 text-xs font-semibold text-emerald-300 transition"
+              >
+                📄 Latest Approved Report
+              </Link>
+            )}
+          </div>
         </div>
       </div>
 

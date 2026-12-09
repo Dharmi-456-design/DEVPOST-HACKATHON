@@ -214,6 +214,24 @@ export default function ControlRoomPage() {
         </div>
       )}
 
+      {/* Animated Agent Handoff Pipeline */}
+      <div className="mb-6 p-4 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 overflow-x-auto">
+        <div className="flex items-center gap-2 shrink-0">
+          <span className={`w-2.5 h-2.5 rounded-full ${agentStates.mastermind.status === 'planning' ? 'bg-indigo-400 animate-ping' : 'bg-indigo-500'}`} />
+          <span className="text-xs font-bold uppercase tracking-wider">1. Mastermind</span>
+        </div>
+        <div className="flex-1 h-0.5 bg-gradient-to-r from-indigo-500 to-cyan-500 min-w-[32px] opacity-60" />
+        <div className="flex items-center gap-2 shrink-0">
+          <span className={`w-2.5 h-2.5 rounded-full ${agentStates.workhorse.status === 'executing' ? 'bg-cyan-400 animate-ping' : 'bg-cyan-500'}`} />
+          <span className="text-xs font-bold uppercase tracking-wider">2. Workhorse</span>
+        </div>
+        <div className="flex-1 h-0.5 bg-gradient-to-r from-cyan-500 to-amber-500 min-w-[32px] opacity-60" />
+        <div className="flex items-center gap-2 shrink-0">
+          <span className={`w-2.5 h-2.5 rounded-full ${agentStates.devils_advocate.status === 'reviewing' ? 'bg-amber-400 animate-ping' : agentStates.devils_advocate.status === 'approved' ? 'bg-emerald-400' : 'bg-amber-500'}`} />
+          <span className="text-xs font-bold uppercase tracking-wider">3. Devil&apos;s Advocate</span>
+        </div>
+      </div>
+
       {/* Three Agent Cards */}
       <div className="grid md:grid-cols-3 gap-5 mb-8">
         {Object.entries(AGENT_META).map(([key, meta]) => {

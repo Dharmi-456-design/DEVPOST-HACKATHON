@@ -10,6 +10,23 @@
   ],
   "events": [
     {
+      "id": "2333b74e-6d0b-4857-91a8-c38c5a204b23",
+      "user_id": "d4a60a9d-54cc-4889-9ca1-789d75231e3a",
+      "event_name": "TechNova 2026 College Tech Fest",
+      "event_type": "College Fest",
+      "event_date": "2026-12-23",
+      "start_time": "09:00",
+      "end_time": "17:00",
+      "budget": 50000,
+      "guest_count": 200,
+      "location": "Main Auditorium, Tech Park, Bengaluru",
+      "requirements": "Projector, 2 wireless mics, vegetarian lunch, registration desk, Wi-Fi",
+      "description": "A full-day college tech fest featuring keynote talks, coding competitions, and networking lunch.",
+      "status": "planning",
+      "is_demo": true,
+      "created_at": "2026-12-09T05:17:27.616Z"
+    },
+    {
       "id": "1a92e259-f1df-455b-969e-0628f670999b",
       "user_id": "d4a60a9d-54cc-4889-9ca1-789d75231e3a",
       "event_name": "TechNova 2026 AI Summit",
@@ -40,6 +57,18 @@
       "feedback": "",
       "revision_number": 0,
       "created_at": "2026-12-09T04:57:11.484Z"
+    },
+    {
+      "id": "8a1cd818-9e7c-4c65-a271-d06451a866b4",
+      "event_id": "2333b74e-6d0b-4857-91a8-c38c5a204b23",
+      "agent_name": "mastermind",
+      "status": "planning",
+      "message": "Analysing event requirements and building strategic blueprint (Demo Mode)...",
+      "input_data": {},
+      "output_data": {},
+      "feedback": "",
+      "revision_number": 0,
+      "created_at": "2026-12-09T05:17:28.008Z"
     }
   ]
 }

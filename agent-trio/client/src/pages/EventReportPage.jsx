@@ -18,6 +18,7 @@ import {
   CheckSquare,
   Square,
   ShieldCheck,
+  Share2,
 } from 'lucide-react';
 import DashboardLayout from '../layouts/DashboardLayout';
 import { eventApi } from '../services/api';
@@ -29,19 +30,34 @@ export default function EventReportPage() {
   const { id } = useParams();
   const [event, setEvent] = useState(null);
   const [plan, setPlan] = useState(null);
+  const [agentLogs, setAgentLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState('overview');
   const [catFilter, setCatFilter] = useState('All');
   const [prioFilter, setPrioFilter] = useState('All');
+  const [copied, setCopied] = useState(false);
+
+  const handleShare = async () => {
+    if (!event || !plan) return;
+    const summary = `AGENT TRIO — ${event.event_name}\nDate: ${event.event_date} (${event.start_time}–${event.end_time})\nLocation: ${event.location} | Guests: ${event.guest_count}\nBudget: ${formatINR(event.budget)} | Score: ${plan.review_score}/100 | Status: ${plan.validation_status}`;
+    await navigator.clipboard.writeText(summary);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   useEffect(() => {
     async function load() {
       try {
         setLoading(true);
-        const [evRes, planRes] = await Promise.all([eventApi.get(id), eventApi.getPlan(id)]);
+        const [evRes, planRes, logsRes] = await Promise.all([
+          eventApi.get(id),
+          eventApi.getPlan(id),
+          eventApi.getAgents(id),
+        ]);
         setEvent(evRes.data);
         setPlan(planRes.data);
+        setAgentLogs(logsRes.data || []);
       } catch (err) {
         setError(err.response?.data?.error || 'Failed to load event report');
       } finally {
@@ -58,6 +74,28 @@ export default function EventReportPage() {
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to update checklist');
     }
+  };
+
+  const handleExportScheduleCSV = () => {
+    const rows = [['Start Time', 'End Time', 'Activity', 'Description', 'Responsible', 'Estimated Cost (INR)']];
+    (plan?.schedule || []).forEach((s) => {
+      rows.push([
+        s.time || '',
+        s.endTime || '',
+        `"${(s.activity || '').replace(/"/g, '""')}"`,
+        `"${(s.description || '').replace(/"/g, '""')}"`,
+        `"${(s.responsible || '').replace(/"/g, '""')}"`,
+        s.estimatedCost || 0,
+      ]);
+    });
+    const csv = rows.map((r) => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${event.event_name.replace(/\s+/g, '_')}_Schedule.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   if (loading) {
@@ -83,6 +121,7 @@ export default function EventReportPage() {
   const totalBudget = Number(budget.totalBudget || event.budget);
   const totalAllocated = Number(budget.totalAllocated || 0);
   const remaining = totalBudget - totalAllocated;
+  const costPerGuest = event.guest_count > 0 ? Math.round(totalAllocated / event.guest_count) : 0;
   const utilisation = totalBudget > 0 ? Math.min(100, Math.round((totalAllocated / totalBudget) * 100)) : 0;
 
   const checklist = plan.checklist || [];
@@ -133,6 +172,12 @@ export default function EventReportPage() {
 
         <div className="flex items-center gap-2.5">
           <button
+            onClick={handleShare}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#171E30] border border-slate-200 dark:border-slate-700 text-sm font-semibold transition"
+          >
+            <Share2 className="w-4 h-4 text-cyan-400" /> {copied ? 'Copied!' : 'Share'}
+          </button>
+          <button
             onClick={() => exportEventReportPDF(event, plan)}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#6366F1] hover:bg-indigo-500 text-white text-sm font-semibold shadow-lg shadow-indigo-500/25 transition"
           >
@@ -154,6 +199,7 @@ export default function EventReportPage() {
           { id: 'budget', label: 'Budget Management' },
           { id: 'schedule', label: 'Event Schedule' },
           { id: 'checklist', label: `Checklist (${completedCount}/${checklist.length})` },
+          { id: 'history', label: `Agent History (${agentLogs.length})` },
         ].map((t) => (
           <button
             key={t.id}
@@ -245,7 +291,7 @@ export default function EventReportPage() {
             </div>
           )}
 
-          <div className="grid sm:grid-cols-3 gap-4">
+          <div className="grid sm:grid-cols-4 gap-4">
             <div className="rounded-2xl p-5 bg-white dark:bg-[#171E30] border border-slate-200 dark:border-slate-800">
               <p className="text-xs text-slate-500 dark:text-[#A8B1C2] uppercase">Total Budget</p>
               <p className="font-display text-2xl font-bold mt-1">{formatINR(totalBudget)}</p>
@@ -257,6 +303,10 @@ export default function EventReportPage() {
             <div className="rounded-2xl p-5 bg-white dark:bg-[#171E30] border border-slate-200 dark:border-slate-800">
               <p className="text-xs text-slate-500 dark:text-[#A8B1C2] uppercase">Remaining</p>
               <p className="font-display text-2xl font-bold text-emerald-400 mt-1">{formatINR(remaining)}</p>
+            </div>
+            <div className="rounded-2xl p-5 bg-white dark:bg-[#171E30] border border-slate-200 dark:border-slate-800">
+              <p className="text-xs text-slate-500 dark:text-[#A8B1C2] uppercase">Cost / Guest</p>
+              <p className="font-display text-2xl font-bold text-cyan-400 mt-1">{formatINR(costPerGuest)}</p>
             </div>
           </div>
 
@@ -286,7 +336,9 @@ export default function EventReportPage() {
                     nameKey="name"
                     cx="50%"
                     cy="50%"
-                    outerRadius={85}
+                    innerRadius={52}
+                    outerRadius={88}
+                    paddingAngle={4}
                     label={(entry) => entry.name}
                   >
                     {categories.map((_, idx) => (
@@ -325,13 +377,21 @@ export default function EventReportPage() {
       {/* SCHEDULE TAB */}
       {activeTab === 'schedule' && (
         <div className="rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between flex-wrap gap-2">
             <h3 className="font-display font-bold text-lg flex items-center gap-2">
               <Clock className="w-5 h-5 text-[#22D3EE]" /> Chronological Event Timeline
             </h3>
-            <span className="text-xs text-emerald-400 flex items-center gap-1">
-              <CheckCircle2 className="w-4 h-4" /> Zero Conflicts Verified
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-emerald-400 flex items-center gap-1">
+                <CheckCircle2 className="w-4 h-4" /> Zero Conflicts Verified
+              </span>
+              <button
+                onClick={handleExportScheduleCSV}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 text-xs font-semibold border border-indigo-500/30 transition"
+              >
+                <Download className="w-3.5 h-3.5" /> Export CSV
+              </button>
+            </div>
           </div>
 
           <div className="space-y-3">
@@ -432,6 +492,42 @@ export default function EventReportPage() {
               </button>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* AGENT HISTORY TAB */}
+      {activeTab === 'history' && (
+        <div className="rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 space-y-3">
+          <h3 className="font-display font-bold text-lg mb-2">Multi-Agent Collaboration History</h3>
+          {agentLogs.length === 0 ? (
+            <p className="text-sm text-slate-500">No agent logs recorded.</p>
+          ) : (
+            agentLogs.map((log, i) => (
+              <div
+                key={log.id || i}
+                className="p-4 rounded-xl bg-slate-50 dark:bg-[#171E30] border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+              >
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#6366F1]">
+                      {log.agent_name.replace('_', ' ')}
+                    </span>
+                    <span className="text-xs px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400 capitalize">
+                      {log.status}
+                    </span>
+                    {log.revision_number > 0 && (
+                      <span className="text-xs text-slate-400">Rev #{log.revision_number}</span>
+                    )}
+                  </div>
+                  <p className="text-sm">{log.message}</p>
+                  {log.feedback && <p className="text-xs text-amber-400 mt-1">Feedback: {log.feedback}</p>}
+                </div>
+                <span className="text-xs text-slate-400 shrink-0">
+                  {new Date(log.created_at).toLocaleTimeString()}
+                </span>
+              </div>
+            ))
+          )}
         </div>
       )}
     </DashboardLayout>
