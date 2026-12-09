@@ -23,7 +23,7 @@ export async function getEvents(req, res, next) {
 export async function getEventById(req, res, next) {
   try {
     const event = await dbService.getEventById(req.params.id);
-    if (!event) {
+    if (!event || (event.user_id && event.user_id !== req.user.id)) {
       return res.status(404).json({ success: false, error: 'Event not found' });
     }
     res.json({ success: true, data: event });
@@ -35,7 +35,7 @@ export async function getEventById(req, res, next) {
 export async function deleteEvent(req, res, next) {
   try {
     const event = await dbService.getEventById(req.params.id);
-    if (!event) {
+    if (!event || (event.user_id && event.user_id !== req.user.id)) {
       return res.status(404).json({ success: false, error: 'Event not found' });
     }
     await dbService.deleteEvent(req.params.id);
@@ -48,7 +48,7 @@ export async function deleteEvent(req, res, next) {
 export async function generateEventPlan(req, res, next) {
   try {
     const event = await dbService.getEventById(req.params.id);
-    if (!event) {
+    if (!event || (event.user_id && event.user_id !== req.user.id)) {
       return res.status(404).json({ success: false, error: 'Event not found' });
     }
 
