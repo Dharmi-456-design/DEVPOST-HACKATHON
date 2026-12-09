@@ -9,6 +9,20 @@ export const api = axios.create({
   },
 });
 
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('agent-trio-token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+export const authApi = {
+  register: (payload) => api.post('/auth/register', payload).then((r) => r.data),
+  login: (payload) => api.post('/auth/login', payload).then((r) => r.data),
+  me: () => api.get('/auth/me').then((r) => r.data),
+};
+
 export const eventApi = {
   health: () => api.get('/health').then((r) => r.data),
   list: () => api.get('/events').then((r) => r.data),
@@ -25,11 +39,13 @@ export const eventApi = {
 
 export async function streamGeneratePlan(eventId, { demo = false, onMessage, onError }) {
   try {
+    const token = localStorage.getItem('agent-trio-token');
     const response = await fetch(`${API_BASE_URL}/events/${eventId}/generate?stream=true`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'text/event-stream',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify({ demo }),
     });

@@ -13,7 +13,7 @@ function ensureLocalDb() {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
   if (!fs.existsSync(LOCAL_DB_PATH)) {
-    const initial = { events: [], event_plans: [], agent_logs: [] };
+    const initial = { users: [], events: [], event_plans: [], agent_logs: [] };
     fs.writeFileSync(LOCAL_DB_PATH, JSON.stringify(initial, null, 2), 'utf-8');
   }
 }
@@ -31,10 +31,58 @@ function writeLocalDb(data) {
 export const dbService = {
   mode: supabase ? 'supabase' : 'local_fallback',
 
-  async createEvent(eventData) {
+  async createUser({ name, email, password_hash }) {
     const record = {
       id: uuidv4(),
-      user_id: null,
+      name,
+      email: email.toLowerCase(),
+      password_hash,
+      created_at: new Date().toISOString(),
+    };
+
+    if (supabase) {
+      const { data, error } = await supabase.from('users').insert(record).select().single();
+      if (error) throw error;
+      return data;
+    }
+
+    const db = readLocalDb();
+    db.users = db.users || [];
+    db.users.push(record);
+    writeLocalDb(db);
+    return record;
+  },
+
+  async findUserByEmail(email) {
+    const normalized = email.toLowerCase();
+    if (supabase) {
+      const { data, error } = await supabase.from('users').select('*').eq('email', normalized).maybeSingle();
+      if (error) throw error;
+      return data;
+    }
+
+    const db = readLocalDb();
+    return (db.users || []).find((u) => u.email === normalized) || null;
+  },
+
+  async findUserById(id) {
+    if (supabase) {
+      const { data, error } = await supabase.from('users').select('id, name, email, created_at').eq('id', id).maybeSingle();
+      if (error) throw error;
+      return data;
+    }
+
+    const db = readLocalDb();
+    const user = (db.users || []).find((u) => u.id === id);
+    if (!user) return null;
+    const { password_hash: _, ...safe } = user;
+    return safe;
+  },
+
+  async createEvent(eventData, userId = null) {
+    const record = {
+      id: uuidv4(),
+      user_id: userId,
       event_name: eventData.event_name,
       event_type: eventData.event_type,
       event_date: eventData.event_date,
@@ -62,18 +110,18 @@ export const dbService = {
     return record;
   },
 
-  async getEvents() {
+  async getEvents(userId = null) {
     if (supabase) {
-      const { data, error } = await supabase
-        .from('events')
-        .select('*')
-        .order('created_at', { ascending: false });
+      let query = supabase.from('events').select('*').order('created_at', { ascending: false });
+      if (userId) query = query.eq('user_id', userId);
+      const { data, error } = await query;
       if (error) throw error;
       return data;
     }
 
     const db = readLocalDb();
-    return db.events.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    const list = userId ? db.events.filter((e) => e.user_id === userId) : db.events;
+    return list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   },
 
   async getEventById(id) {

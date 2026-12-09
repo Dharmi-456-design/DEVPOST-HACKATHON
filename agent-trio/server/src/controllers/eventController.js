@@ -4,7 +4,7 @@ import { validateEventPlan } from '../services/eventValidator.js';
 
 export async function createEvent(req, res, next) {
   try {
-    const event = await dbService.createEvent(req.validatedEvent);
+    const event = await dbService.createEvent(req.validatedEvent, req.user.id);
     res.status(201).json({ success: true, data: event });
   } catch (err) {
     next(err);
@@ -13,7 +13,7 @@ export async function createEvent(req, res, next) {
 
 export async function getEvents(req, res, next) {
   try {
-    const events = await dbService.getEvents();
+    const events = await dbService.getEvents(req.user.id);
     res.json({ success: true, data: events, storageMode: dbService.mode });
   } catch (err) {
     next(err);

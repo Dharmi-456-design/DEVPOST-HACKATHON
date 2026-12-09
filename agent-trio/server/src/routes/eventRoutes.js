@@ -11,8 +11,11 @@ import {
   updateEventPlan,
 } from '../controllers/eventController.js';
 import { validateCreateEvent } from '../middleware/validateEvent.js';
+import { requireAuth } from '../middleware/authMiddleware.js';
 
 const router = Router();
+
+router.use(requireAuth);
 
 router.post('/', validateCreateEvent, createEvent);
 router.get('/', getEvents);

@@ -1,10 +1,13 @@
-import { Link, useLocation } from 'react-router-dom';
-import { Sparkles, LayoutDashboard, PlusCircle, Sun, Moon, Cpu } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { LayoutDashboard, PlusCircle, Sun, Moon, Cpu, LogOut } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
 
 export default function DashboardLayout({ children }) {
   const { theme, toggleTheme } = useTheme();
+  const { user, logout } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
 
   const navItems = [
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -57,6 +60,24 @@ export default function DashboardLayout({ children }) {
                 <Moon className="w-4 h-4 text-indigo-600" />
               )}
             </button>
+
+            {user && (
+              <div className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800">
+                <span className="hidden md:inline text-xs font-medium text-slate-600 dark:text-[#A8B1C2]">
+                  {user.name}
+                </span>
+                <button
+                  onClick={() => {
+                    logout();
+                    navigate('/auth');
+                  }}
+                  title="Sign out"
+                  className="p-2 rounded-lg text-rose-400 hover:bg-rose-500/10 transition"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            )}
           </nav>
         </div>
       </header>

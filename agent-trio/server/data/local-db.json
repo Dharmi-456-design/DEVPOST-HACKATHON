@@ -1,0 +1,45 @@
+{
+  "users": [
+    {
+      "id": "d4a60a9d-54cc-4889-9ca1-789d75231e3a",
+      "name": "dharmi",
+      "email": "dharmip362@gmail.com",
+      "password_hash": "$2b$10$rrtTZVimUqjHLcmNSzDYWu00DcNQu34LgHhPaWu4.VZK83n9jVZb.",
+      "created_at": "2026-12-09T04:56:59.711Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "1a92e259-f1df-455b-969e-0628f670999b",
+      "user_id": "d4a60a9d-54cc-4889-9ca1-789d75231e3a",
+      "event_name": "TechNova 2026 AI Summit",
+      "event_type": "Conference",
+      "event_date": "2026-12-23",
+      "start_time": "09:00",
+      "end_time": "17:00",
+      "budget": 50000,
+      "guest_count": 150,
+      "location": "Main Auditorium, Tech Park, Bengaluru",
+      "requirements": "Projector, 2 wireless mics, vegetarian lunch, registration desk, Wi-Fi",
+      "description": "A full-day AI & developer conference featuring keynote talks, networking lunch, and hands-on workshops.",
+      "status": "planning",
+      "is_demo": true,
+      "created_at": "2026-12-09T04:57:11.168Z"
+    }
+  ],
+  "event_plans": [],
+  "agent_logs": [
+    {
+      "id": "fe3a57f6-6ad0-4a6e-b101-7d5b6399e127",
+      "event_id": "1a92e259-f1df-455b-969e-0628f670999b",
+      "agent_name": "mastermind",
+      "status": "planning",
+      "message": "Analysing event requirements and building strategic blueprint (Demo Mode)...",
+      "input_data": {},
+      "output_data": {},
+      "feedback": "",
+      "revision_number": 0,
+      "created_at": "2026-12-09T04:57:11.484Z"
+    }
+  ]
+}

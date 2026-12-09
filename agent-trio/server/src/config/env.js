@@ -10,6 +10,7 @@ export const env = {
   port: Number(process.env.PORT) || 5000,
   nodeEnv: process.env.NODE_ENV || 'development',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  jwtSecret: process.env.JWT_SECRET || 'agent-trio-dev-jwt-secret-change-in-prod',
   geminiApiKey,
   geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
   supabaseUrl,
